@@ -16,6 +16,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./assistant.css" />
   </head>
   <body>
     <div class="ambient-mesh" aria-hidden="true"></div>
@@ -41,6 +42,7 @@
           <a href="#audit-table">Material Audit</a>
           <a href="#csv-ingest">CSV Upload</a>
           <a href="#methodology">Citations</a>
+          <a href="#assistant">AI Auditor</a>
         </div>
 
         <div class="nav-actions">
@@ -308,6 +310,38 @@
           </div>
         </div>
       </section>
+
+      <!-- Open Agentic Web MVP 0.3 AI Auditor Assistant -->
+      <section id="assistant" class="assistant reveal" aria-labelledby="assistant-heading">
+        <div class="bezel-card">
+          <div class="bezel-core">
+            <div class="panel-header assistant-header">
+              <div>
+                <div class="panel-eyebrow">Open Agentic Web MVP 0.3 · Neuro SAN Portable Network</div>
+                <h2 id="assistant-heading" class="panel-title">Ask DivertIQ AI Auditor</h2>
+              </div>
+              <span class="kpi-tag">BYOK · Local Execution</span>
+            </div>
+            <p class="assistant-intro">
+              Inspect EPA WARM v16 carbon factors, switch facility scenarios, simulate MRF 12.0% cliff interventions, audit pasted hauler CSV manifests, or export a verified CSV report.
+            </p>
+            <p class="assistant-note">
+              Your messages and this page's audit data go only to the LLM provider you choose in the settings below. You confirm CSV exports before anything downloads.
+            </p>
+            <p id="assistant-status" class="assistant-status" role="status">
+              Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.
+            </p>
+            <div id="agent-app">
+              <div data-ns-slot="header"></div>
+              <div class="assistant-panels">
+                <div data-ns-slot="chat"></div>
+                <div data-ns-slot="agents"></div>
+              </div>
+              <div data-ns-slot="settings"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="site-footer">
@@ -315,5 +349,6 @@
     </footer>
 
     <script type="module" src="./app.js"></script>
+    <script type="module" src="./site.js"></script>
   </body>
 </html>

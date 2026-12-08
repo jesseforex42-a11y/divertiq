@@ -6,7 +6,7 @@
   "main": "backend/src/server.mjs",
   "scripts": {
     "start": "node backend/src/server.mjs",
-    "test": "node --test backend/test/*.test.mjs",
+    "test": "node --test backend/test/*.test.mjs docs/tests/*.test.mjs",
     "sync:browser": "node backend/src/syncBrowserEngine.mjs"
   },
   "engines": {

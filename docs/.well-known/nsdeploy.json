@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "divertiq",
+      "front_man": "divertiq_auditor",
+      "aliases": [
+        "divertiq",
+        "divertiq_auditor"
+      ],
+      "url": "divertiq"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

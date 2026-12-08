@@ -155,10 +155,24 @@ function serveStatic(reqPath, res) {
     return;
   }
   const ext = path.extname(resolved).toLowerCase();
-  res.writeHead(200, {
+  const headers = {
     "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
     "Cache-Control": "no-cache",
-  });
+    "X-DivertIQ-API": "1",
+  };
+  if (
+    cleanPath === "/agent-manifest.json" ||
+    cleanPath === "/divertiq.network.json" ||
+    cleanPath === "/links.json" ||
+    cleanPath === "/agent-mcp.json" ||
+    cleanPath.startsWith("/.well-known/")
+  ) {
+    headers["Access-Control-Allow-Origin"] = "*";
+  }
+  if (cleanPath === "/runtime/sandbox-worker.js") {
+    headers["Content-Security-Policy"] = "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'";
+  }
+  res.writeHead(200, headers);
   fs.createReadStream(resolved).pipe(res);
 }
 

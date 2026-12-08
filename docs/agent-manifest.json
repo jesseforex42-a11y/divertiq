@@ -1,0 +1,83 @@
+{
+  "brand": "DivertIQ Assistant",
+  "networks": [
+    {
+      "name": "divertiq",
+      "front_man": "divertiq_auditor",
+      "hocon": "./divertiq.network.json",
+      "description": "Inspect EPA WARM v16 waste audits, simulate MRF 12% cliff interventions, load hauler CSVs, and export CSV reports.",
+      "tags": [
+        "agentified-website",
+        "epa-warm-v16",
+        "waste-audit",
+        "mrf-forensics"
+      ],
+      "sample_queries": [
+        "Which facility scenario is currently loaded, and is it passing or failing the 12% MRF rejection cliff?",
+        "Switch to the University Commons & Student Dining Hall scenario and report its carbon prevented and annual hauling savings.",
+        "Simulate enabling Smart-Bin Sorting and Organics Composting with 15% extra contamination reduction, and report the payback months.",
+        "Load the sample commercial hauler CSV manifest and check whether it crosses below the 12% MRF cliff.",
+        "Submit this waste audit to our municipal hauler's billing portal and schedule a truck pickup."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "divertiq",
+    "front_man": "divertiq_auditor",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#14532D"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "divertiq",
+        "front_man": "divertiq_auditor",
+        "aliases": [
+          "divertiq",
+          "divertiq_auditor"
+        ],
+        "url": "divertiq"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_facility_audit_state",
+      "select_facility_scenario",
+      "simulate_interventions",
+      "load_sample_hauler_csv",
+      "export_audit_csv"
+    ]
+  }
+}

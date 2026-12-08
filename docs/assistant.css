@@ -1,0 +1,212 @@
+/* DivertIQ Open Agentic Web Assistant Styling — tuned to #F5F4EF Mineral Paper & #14532D Pine palette */
+.assistant {
+  margin-top: 4px;
+}
+
+.assistant-header {
+  margin-bottom: 10px;
+}
+
+.assistant-intro {
+  margin: 0 0 8px;
+  color: var(--text, #14201a);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.assistant-note {
+  margin: 0 0 10px;
+  color: var(--text-muted, #4a5a51);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.assistant-status {
+  margin: 0 0 14px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  background: var(--core-elevated, #f7f6f0);
+  border: 1px solid var(--hairline, #dcdad0);
+  color: var(--slate, #334155);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.76rem;
+}
+
+/* The runtime reads these variables for its chat, settings, and agent panels.
+   White text sits on --ns-primary (#14532D, 9.7:1 contrast) and --ns-accent (#14532D). */
+#agent-app {
+  --ns-font: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --ns-bg: #fdfcf9;
+  --ns-fg: #14201a;
+  --ns-primary: #14532d;
+  --ns-accent: #14532d;
+  --ns-border: #dcdad0;
+  --ns-panelbg: #fdfcf9;
+  --ns-msgbg: #f5f4ef;
+  --ns-muted: #4a5a51;
+  min-width: 0;
+}
+
+.assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 16px;
+  margin-top: 14px;
+  min-width: 0;
+}
+
+.assistant-panels > * {
+  min-width: 0;
+}
+
+/* Set height once the runtime mounts the chat so a failed load leaves no empty box. */
+#agent-app.ns-composed-app [data-ns-slot="chat"] {
+  height: 620px;
+  min-width: 0;
+}
+
+#agent-app .ns-chat {
+  background: var(--ns-bg);
+  border-radius: 14px;
+}
+
+/* Prevent site-wide control rules from distorting runtime widgets */
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] {
+  width: auto;
+}
+#agent-app .ns-header {
+  flex-wrap: wrap;
+}
+#agent-app .ns-settings-body label {
+  margin: 4px 0;
+  font-weight: 400;
+}
+#agent-app .ns-w-label {
+  font-family: inherit;
+}
+#agent-app .ns-widget label {
+  margin: 0;
+}
+#agent-app .ns-w-radio label,
+#agent-app .ns-w-multi label,
+#agent-app .ns-w-toggle {
+  font-weight: 400;
+}
+#agent-app .ns-w-toggle {
+  font-size: 13px;
+}
+#agent-app button {
+  margin: 0;
+}
+#agent-app .ns-w-choice {
+  color: var(--ns-fg);
+}
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover {
+  background: transparent;
+}
+#agent-app .ns-w-choice:disabled:hover {
+  background: #f7f6f0;
+}
+#agent-app .ns-consent {
+  background: #fffbeb;
+}
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status {
+  display: none;
+}
+#agent-app .ns-msg {
+  overflow-wrap: break-word;
+}
+#agent-app .ns-consent-actions {
+  flex-wrap: wrap;
+}
+#agent-app .ns-consent-actions button {
+  white-space: nowrap;
+}
+
+/* Confirmation dialog rendered under <body> */
+body > dialog h2 {
+  margin: 0 0 12px;
+  font: 700 1.25em "Space Grotesk", system-ui, sans-serif;
+  color: #14201a;
+}
+body > dialog button {
+  margin-right: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid #14532d;
+  background: #14532d;
+  color: #fdfcf9;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.assistant-review {
+  max-width: 640px;
+  width: 85%;
+  max-height: 85vh;
+  overflow: auto;
+  background: #fdfcf9;
+  color: #14201a;
+  border: 1px solid #dcdad0;
+  border-radius: 18px;
+  padding: 24px;
+  font: 15px "Plus Jakarta Sans", system-ui, sans-serif;
+  box-shadow: 0 24px 60px rgba(20, 32, 26, 0.18);
+}
+.assistant-review dl {
+  display: grid;
+  grid-template-columns: fit-content(42%) 1fr;
+  gap: 6px 16px;
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f5f4ef;
+  border: 1px solid #dcdad0;
+}
+.assistant-review dt {
+  font-weight: 600;
+  color: #4a5a51;
+}
+.assistant-review dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.assistant-review details {
+  margin: 12px 0 16px;
+  font-size: 0.85rem;
+  color: #334155;
+}
+.assistant-review pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f5f4ef;
+  padding: 10px;
+  border-radius: 8px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.76rem;
+}
+.assistant-review .assistant-decline {
+  background: transparent;
+  color: #14201a;
+  border: 1px solid #dcdad0;
+}
+
+@media (max-width: 760px) {
+  .assistant-panels {
+    grid-template-columns: 1fr;
+  }
+  #agent-app.ns-composed-app [data-ns-slot="chat"] {
+    height: 520px;
+  }
+  .assistant-review dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .assistant-review dd {
+    margin-bottom: 8px;
+  }
+}
