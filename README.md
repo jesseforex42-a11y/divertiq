@@ -13,7 +13,7 @@
 | **Live Judge Trace Telemetry** | https://divertiq-api-2xae7isffa-uw.a.run.app/api/judge-trace | Deterministic 4-scenario telemetry |
 | **GitHub Repository** | https://github.com/jesseforex42-a11y/divertiq | Public (`main`) |
 | **Interactive Web App (Local)** | http://127.0.0.1:8080/ | Ready (`npm start`) |
-| **Automated Test Suite** | `npm test` (`node --test backend/test/*.test.mjs`) | 12 suites / 91 assertions passing |
+| **Automated Test Suite** | `npm test` (`node --test backend/test/*.test.mjs`) | 12 tests / 91 assertions passing |
 | **Static Client Parity Fallback** | `./docs/engine-browser.mjs` | Byte-synced deterministic ESM fallback |
 
 ---
