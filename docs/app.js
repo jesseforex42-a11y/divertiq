@@ -84,6 +84,20 @@ async function probeApiHealth() {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), DIVERTIQ_CONFIG.requestTimeoutMs);
+    if (!base) {
+      const pageRes = await fetch(window.location.pathname || "./", {
+        method: "GET",
+        signal: controller.signal,
+      });
+      const srvHeader = (pageRes.headers.get("server") || "").toLowerCase();
+      if (srvHeader.includes("simplehttp") || srvHeader.includes("github")) {
+        clearTimeout(timer);
+        state.apiOnline = false;
+        els.runtimeBadge.classList.add("fallback");
+        els.runtimeLabel.textContent = "Client Engine";
+        return;
+      }
+    }
     const res = await fetch(`${base}/health`, { signal: controller.signal });
     clearTimeout(timer);
     if (res.ok) {
@@ -97,7 +111,7 @@ async function probeApiHealth() {
   }
   state.apiOnline = false;
   els.runtimeBadge.classList.add("fallback");
-  els.runtimeLabel.textContent = "Deterministic Client Engine";
+  els.runtimeLabel.textContent = "Client Engine";
 }
 
 async function runSimulation() {
@@ -123,7 +137,7 @@ async function runSimulation() {
     } catch {
       state.apiOnline = false;
       els.runtimeBadge.classList.add("fallback");
-      els.runtimeLabel.textContent = "Deterministic Client Engine";
+      els.runtimeLabel.textContent = "Client Engine";
     }
   }
 
@@ -287,7 +301,7 @@ function renderCliffChart(sim) {
 
   const W = 720;
   const H = 340;
-  const pad = { top: 26, right: 64, bottom: 44, left: 54 };
+  const pad = { top: 28, right: 68, bottom: 44, left: 54 };
   const innerW = W - pad.left - pad.right;
   const innerH = H - pad.top - pad.bottom;
 
@@ -304,6 +318,11 @@ function renderCliffChart(sim) {
     .map((p, idx) => `${idx === 0 ? "M" : "L"}${xScale(p.targetContaminationPct).toFixed(1)},${yDiv(p.diversionRatePct).toFixed(1)}`)
     .join(" ");
 
+  const firstPt = pts[0];
+  const lastPt = pts[pts.length - 1];
+  const baseY = pad.top + innerH;
+  const divAreaPath = `${divPath} L${xScale(lastPt.targetContaminationPct).toFixed(1)},${baseY.toFixed(1)} L${xScale(firstPt.targetContaminationPct).toFixed(1)},${baseY.toFixed(1)} Z`;
+
   const costPath = pts
     .map((p, idx) => `${idx === 0 ? "M" : "L"}${xScale(p.targetContaminationPct).toFixed(1)},${yCost(p.annualCostUsd).toFixed(1)}`)
     .join(" ");
@@ -313,14 +332,34 @@ function renderCliffChart(sim) {
   const afterX = xScale(sim.after.mrfBin.contaminationRatePct);
   const afterY = yDiv(sim.after.diversionRatePct);
 
+  // Smart non-overlapping label placement
+  const beforeLabelText = `Before (${sim.before.mrfBin.contaminationRatePct}%)`;
+  const afterLabelText = `After (${sim.after.mrfBin.contaminationRatePct}%)`;
+  const beforeAnchorEnd = beforeX > W - 180;
+  const beforeLabelX = beforeAnchorEnd ? beforeX - 11 : beforeX + 11;
+  const beforeLabelAnchor = beforeAnchorEnd ? "end" : "start";
+  const beforeLabelY = Math.min(baseY - 10, Math.max(beforeY - 12, pad.top + 38));
+
+  const afterAnchorEnd = afterX > cliffX - 100 && afterX > pad.left + 120;
+  const afterLabelX = afterAnchorEnd ? afterX - 11 : afterX + 11;
+  const afterLabelAnchor = afterAnchorEnd ? "end" : "start";
+  let afterLabelY = Math.max(afterY - 12, pad.top + 32);
+  if (Math.abs(afterLabelY - beforeLabelY) < 20 && Math.abs(afterLabelX - beforeLabelX) < 125) {
+    afterLabelY = Math.max(pad.top + 28, afterY - 24);
+  }
+
   const yTicks = [0, 25, 50, 75, 100];
   const xTicks = [0, 4, 8, 12, 16, 20, 24];
 
   svg.innerHTML = `
     <defs>
       <linearGradient id="cliffZoneGrad" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="rgba(239, 68, 68, 0.22)" />
-        <stop offset="100%" stop-color="rgba(239, 68, 68, 0.05)" />
+        <stop offset="0%" stop-color="rgba(185, 28, 28, 0.13)" />
+        <stop offset="100%" stop-color="rgba(185, 28, 28, 0.03)" />
+      </linearGradient>
+      <linearGradient id="divAreaGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgba(20, 83, 45, 0.14)" />
+        <stop offset="100%" stop-color="rgba(20, 83, 45, 0.01)" />
       </linearGradient>
     </defs>
 
@@ -331,8 +370,8 @@ function renderCliffChart(sim) {
     ${yTicks
       .map(
         (t) => `
-      <line x1="${pad.left}" y1="${yDiv(t)}" x2="${pad.left + innerW}" y2="${yDiv(t)}" stroke="rgba(255,255,255,0.06)" />
-      <text x="${pad.left - 8}" y="${yDiv(t) + 4}" text-anchor="end" fill="#93a69b" font-size="11" font-family="JetBrains Mono, monospace">${t}%</text>
+      <line x1="${pad.left}" y1="${yDiv(t)}" x2="${pad.left + innerW}" y2="${yDiv(t)}" stroke="rgba(20, 32, 26, 0.09)" />
+      <text x="${pad.left - 8}" y="${yDiv(t) + 4}" text-anchor="end" fill="#334155" font-size="11" font-family="JetBrains Mono, monospace" style="font-variant-numeric: tabular-nums">${t}%</text>
     `
       )
       .join("")}
@@ -340,36 +379,38 @@ function renderCliffChart(sim) {
     ${xTicks
       .map(
         (t) => `
-      <line x1="${xScale(t)}" y1="${pad.top}" x2="${xScale(t)}" y2="${pad.top + innerH}" stroke="rgba(255,255,255,0.04)" />
-      <text x="${xScale(t)}" y="${pad.top + innerH + 18}" text-anchor="middle" fill="#93a69b" font-size="11" font-family="JetBrains Mono, monospace">${t}%</text>
+      <line x1="${xScale(t)}" y1="${pad.top}" x2="${xScale(t)}" y2="${pad.top + innerH}" stroke="rgba(20, 32, 26, 0.06)" />
+      <text x="${xScale(t)}" y="${pad.top + innerH + 18}" text-anchor="middle" fill="#334155" font-size="11" font-family="JetBrains Mono, monospace" style="font-variant-numeric: tabular-nums">${t}%</text>
     `
       )
       .join("")}
 
     <!-- 12% MRF Cliff Vertical Line -->
-    <line x1="${cliffX}" y1="${pad.top}" x2="${cliffX}" y2="${pad.top + innerH}" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5 4" />
-    <text x="${cliffX + 6}" y="${pad.top + 14}" fill="#fca5a5" font-size="11" font-family="JetBrains Mono, monospace">12.0% MRF CLIFF</text>
+    <line x1="${cliffX}" y1="${pad.top}" x2="${cliffX}" y2="${pad.top + innerH}" stroke="#B91C1C" stroke-width="1.6" stroke-dasharray="5 4" />
+    <rect x="${cliffX + 6}" y="${pad.top + 4}" width="114" height="19" rx="5" fill="#FDFCF9" stroke="rgba(185, 28, 28, 0.35)" />
+    <text x="${cliffX + 12}" y="${pad.top + 17}" fill="#B91C1C" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace">12.0% MRF CLIFF</text>
 
     <!-- Curves -->
-    <path d="${costPath}" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" opacity="0.85" />
-    <path d="${divPath}" fill="none" stroke="#10b981" stroke-width="2.8" stroke-linejoin="round" />
+    <path d="${divAreaPath}" fill="url(#divAreaGrad)" />
+    <path d="${costPath}" fill="none" stroke="#B45309" stroke-width="2.1" stroke-dasharray="5 3" opacity="0.9" />
+    <path d="${divPath}" fill="none" stroke="#14532D" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
 
     <!-- Before & After Facility State Dots -->
-    <circle cx="${beforeX}" cy="${beforeY}" r="6.5" fill="#ef4444" stroke="#060a08" stroke-width="2" />
-    <text x="${Math.min(beforeX + 10, W - 110)}" y="${Math.max(beforeY - 10, pad.top + 28)}" fill="#fca5a5" font-size="11" font-family="JetBrains Mono, monospace">
-      Before (${sim.before.mrfBin.contaminationRatePct}%)
+    <circle cx="${beforeX}" cy="${beforeY}" r="6.5" fill="#B91C1C" stroke="#FDFCF9" stroke-width="2.2" />
+    <text x="${beforeLabelX}" y="${beforeLabelY}" text-anchor="${beforeLabelAnchor}" fill="#991B1B" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" style="font-variant-numeric: tabular-nums">
+      ${beforeLabelText}
     </text>
 
-    <circle cx="${afterX}" cy="${afterY}" r="7" fill="#10b981" stroke="#060a08" stroke-width="2" />
-    <text x="${Math.min(afterX + 10, W - 110)}" y="${Math.max(afterY - 10, pad.top + 14)}" fill="#6ee7b7" font-size="11" font-family="JetBrains Mono, monospace">
-      After (${sim.after.mrfBin.contaminationRatePct}%)
+    <circle cx="${afterX}" cy="${afterY}" r="7" fill="#14532D" stroke="#FDFCF9" stroke-width="2.2" />
+    <text x="${afterLabelX}" y="${afterLabelY}" text-anchor="${afterLabelAnchor}" fill="#14532D" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" style="font-variant-numeric: tabular-nums">
+      ${afterLabelText}
     </text>
 
     <!-- Axis Labels -->
-    <text x="${pad.left + innerW / 2}" y="${H - 6}" text-anchor="middle" fill="#93a69b" font-size="11" font-family="Plus Jakarta Sans, sans-serif">
+    <text x="${pad.left + innerW / 2}" y="${H - 6}" text-anchor="middle" fill="#334155" font-size="11" font-weight="500" font-family="Plus Jakarta Sans, sans-serif">
       Single-Stream Recycling Bin Contamination (%)
     </text>
-    <text x="${pad.left + innerW + 8}" y="${pad.top + 12}" fill="#fcd34d" font-size="10" font-family="JetBrains Mono, monospace">
+    <text x="${pad.left + innerW + 8}" y="${pad.top + 12}" fill="#B45309" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace" style="font-variant-numeric: tabular-nums">
       $${Math.round(maxCost / 1000)}k
     </text>
   `;
@@ -414,12 +455,13 @@ function renderSimulation(sim) {
   els.kpiContamBefore.textContent = `${fmtNum(before.mrfBin.contaminationRatePct, 1)}%`;
   els.kpiContamAfter.textContent = `${fmtNum(after.mrfBin.contaminationRatePct, 1)}%`;
 
+  els.cliffNarrative.classList.toggle("is-rejected", Boolean(after.mrfBin.mrfRejected));
   if (delta.cliffResolved) {
-    els.cliffNarrative.innerHTML = `<strong style="color:#6ee7b7">Cliff Resolved:</strong> Baseline single-stream bin contamination of <strong>${before.mrfBin.contaminationRatePct}%</strong> triggered full MRF rejection (+${fmtUsd(before.mrfBin.mrfSurchargeUsd)}/yr surcharge). Selected interventions drop contamination to <strong>${after.mrfBin.contaminationRatePct}%</strong>, restoring MRF recovery and avoiding <strong>${fmtNum(delta.mtco2ePreventedPerYear, 1)} MTCO2e/yr</strong>.`;
+    els.cliffNarrative.innerHTML = `<span class="status-pass">Cliff Resolved:</span> Baseline single-stream bin contamination of <strong>${before.mrfBin.contaminationRatePct}%</strong> triggered full MRF rejection (+${fmtUsd(before.mrfBin.mrfSurchargeUsd)}/yr surcharge). Selected interventions drop contamination to <strong>${after.mrfBin.contaminationRatePct}%</strong>, restoring MRF recovery and avoiding <strong>${fmtNum(delta.mtco2ePreventedPerYear, 1)} MTCO2e/yr</strong>.`;
   } else if (after.mrfBin.mrfRejected) {
-    els.cliffNarrative.innerHTML = `<strong style="color:#fca5a5">MRF Rejection Active:</strong> Post-intervention contamination (<strong>${after.mrfBin.contaminationRatePct}%</strong>) remains above the <strong>${after.mrfBin.contaminationCliffPct}%</strong> MRF threshold. Enable additional organics diversion or contamination reduction to cross back below 12.0%.`;
+    els.cliffNarrative.innerHTML = `<span class="status-fail">MRF Rejection Active:</span> Post-intervention contamination (<strong>${after.mrfBin.contaminationRatePct}%</strong>) remains above the <strong>${after.mrfBin.contaminationCliffPct}%</strong> MRF threshold. Enable additional organics diversion or contamination reduction to cross back below 12.0%.`;
   } else {
-    els.cliffNarrative.innerHTML = `<strong style="color:#6ee7b7">MRF Compliant:</strong> Contamination is <strong>${after.mrfBin.contaminationRatePct}%</strong> (${fmtNum(after.mrfBin.headroomToCliffPct, 1)}% headroom below the 12.0% rejection cliff), delivering <strong>${fmtUsd(delta.annualCostSavingsUsd)}/yr</strong> net hauling savings.`;
+    els.cliffNarrative.innerHTML = `<span class="status-pass">MRF Compliant:</span> Contamination is <strong>${after.mrfBin.contaminationRatePct}%</strong> (${fmtNum(after.mrfBin.headroomToCliffPct, 1)}% headroom below the 12.0% rejection cliff), delivering <strong>${fmtUsd(delta.annualCostSavingsUsd)}/yr</strong> net hauling savings.`;
   }
 
   updateTableOutputs(sim);
@@ -568,23 +610,12 @@ function bindEvents() {
 }
 
 function setupScrollReveals() {
-  const nodes = document.querySelectorAll(".reveal");
-  if (!("IntersectionObserver" in window)) {
-    nodes.forEach((n) => n.classList.add("visible"));
-    return;
-  }
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          io.unobserve(entry.target);
-        }
-      }
-    },
-    { threshold: 0.08 }
-  );
-  nodes.forEach((n) => io.observe(n));
+  const nodes = Array.from(document.querySelectorAll(".reveal"));
+  nodes.forEach((n, idx) => {
+    setTimeout(() => {
+      n.classList.add("visible");
+    }, Math.min(idx * 45, 220));
+  });
 }
 
 async function init() {
