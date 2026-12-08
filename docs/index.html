@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DivertIQ — EPA WARM v16 Waste-Stream &amp; MRF Contamination Forensics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient-mesh" aria-hidden="true"></div>
+    <div class="grain-overlay" aria-hidden="true"></div>
+
+    <!-- Floating Island Navigation -->
+    <header class="island-nav-wrap">
+      <nav class="island-nav" aria-label="Primary Navigation">
+        <a href="#top" class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" stroke-linecap="round" opacity="0.35"/>
+              <circle cx="12" cy="12" r="7.5"/>
+              <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-title">DivertIQ</span>
+          <span class="brand-tag">EPA WARM v16</span>
+        </a>
+
+        <div class="nav-links">
+          <a href="#simulator">Cliff Simulator</a>
+          <a href="#audit-table">Material Audit</a>
+          <a href="#csv-ingest">CSV Upload</a>
+          <a href="#methodology">Citations</a>
+        </div>
+
+        <div class="nav-actions">
+          <span id="runtime-badge" class="runtime-pill" title="Active computation backend">
+            <span class="status-dot"></span>
+            <span id="runtime-label">Connecting...</span>
+          </span>
+          <button id="export-csv-btn" class="cta-pill" type="button">
+            <span>Export CSV</span>
+            <span class="cta-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top" class="page-shell">
+      <!-- Hero Editorial Section -->
+      <section class="hero-section reveal">
+        <div class="eyebrow-badge">Arbiter Hacks V1 · Theme: Rethinking Waste · AlphaRail Studio</div>
+        <h1 class="hero-title">
+          Quantify the <span class="accent-cliff">12% MRF Cliff</span>.<br />
+          Recover Carbon &amp; Hauling Cashflow.
+        </h1>
+        <p class="hero-subtitle">
+          Deterministic waste-stream audit &amp; contamination forensics grounded in
+          <strong>U.S. EPA WARM v16</strong> lifecycle factors (<code>MTCO2e/short ton</code>) and
+          single-stream Material Recovery Facility rejection physics.
+        </p>
+
+        <!-- 1-Click 4-Facility Judge Scenario Switcher -->
+        <div class="scenario-deck" id="scenario-switcher" role="tablist" aria-label="Facility Audit Scenarios"></div>
+      </section>
+
+      <!-- Before vs After KPI Deck -->
+      <section class="kpi-grid reveal" aria-label="Before and After Impact KPIs">
+        <div class="bezel-card">
+          <div class="bezel-core kpi-core">
+            <div class="kpi-head">
+              <span class="kpi-label">Diversion Rate</span>
+              <span id="cliff-status-pill" class="cliff-pill cliff-rejected">MRF REJECTED</span>
+            </div>
+            <div class="kpi-main">
+              <span id="kpi-diversion-after" class="kpi-value">--%</span>
+              <span id="kpi-diversion-delta" class="kpi-delta positive">+--%</span>
+            </div>
+            <div class="kpi-sub">
+              Baseline: <strong id="kpi-diversion-before">--%</strong> · Diverted <strong id="kpi-diverted-tons">--</strong> / <span id="kpi-total-tons">--</span> tons/yr
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-card">
+          <div class="bezel-core kpi-core">
+            <div class="kpi-head">
+              <span class="kpi-label">Carbon Prevented</span>
+              <span class="kpi-tag">EPA WARM v16</span>
+            </div>
+            <div class="kpi-main">
+              <span id="kpi-co2-saved" class="kpi-value">--</span>
+              <span class="kpi-unit">MTCO2e/yr</span>
+            </div>
+            <div class="kpi-sub">
+              Before: <strong id="kpi-co2-before">--</strong> → After: <strong id="kpi-co2-after">--</strong> MTCO2e/yr
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-card">
+          <div class="bezel-core kpi-core">
+            <div class="kpi-head">
+              <span class="kpi-label">Annual Hauling Savings</span>
+              <span id="kpi-surcharge-badge" class="kpi-tag warning">+$85/t Penalty</span>
+            </div>
+            <div class="kpi-main">
+              <span id="kpi-cost-savings" class="kpi-value">$--</span>
+              <span class="kpi-unit">/yr</span>
+            </div>
+            <div class="kpi-sub">
+              Baseline Cost: <strong id="kpi-cost-before">$--</strong> → After: <strong id="kpi-cost-after">$--</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-card">
+          <div class="bezel-core kpi-core">
+            <div class="kpi-head">
+              <span class="kpi-label">Intervention Payback</span>
+              <span class="kpi-tag">ROI</span>
+            </div>
+            <div class="kpi-main">
+              <span id="kpi-payback" class="kpi-value">--</span>
+              <span class="kpi-unit">months</span>
+            </div>
+            <div class="kpi-sub">
+              Capex: <strong id="kpi-capex">$--</strong> · Bin Contam: <strong id="kpi-contam-before">--%</strong> → <strong id="kpi-contam-after">--%</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Simulator Split: Cliff Visualizer + Intervention Controls -->
+      <section id="simulator" class="sim-split reveal">
+        <!-- Left: Live SVG MRF 12% Cliff Visualizer -->
+        <div class="bezel-card sim-chart-wrap">
+          <div class="bezel-core">
+            <div class="panel-header">
+              <div>
+                <div class="panel-eyebrow">Contamination Cascade Forensics</div>
+                <h2 class="panel-title">MRF 12.0% Rejection Cliff Curve</h2>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><i class="dot dot-emerald"></i>Diversion %</span>
+                <span class="legend-item"><i class="dot dot-amber"></i>Net Cost ($k/yr)</span>
+                <span class="legend-item"><i class="dot dot-crimson"></i>12% Cliff Zone</span>
+              </div>
+            </div>
+
+            <div class="svg-stage">
+              <svg id="cliff-svg" viewBox="0 0 720 340" role="img" aria-label="MRF 12% Contamination Cliff Sensitivity Chart"></svg>
+            </div>
+
+            <div class="cliff-callout" id="cliff-narrative">
+              Loading facility forensics...
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Intervention Deck & Live Sliders -->
+        <div class="bezel-card sim-controls-wrap">
+          <div class="bezel-core">
+            <div class="panel-header">
+              <div>
+                <div class="panel-eyebrow">Targeted Remediation</div>
+                <h2 class="panel-title">Intervention Controls</h2>
+              </div>
+              <button id="reset-recommended-btn" class="ghost-btn" type="button">Reset Recommended</button>
+            </div>
+
+            <div id="intervention-list" class="intervention-list"></div>
+
+            <div class="sliders-box">
+              <div class="slider-row">
+                <div class="slider-label-row">
+                  <label for="slider-contam">Extra Contamination Reduction</label>
+                  <span id="slider-contam-val" class="mono-val">0%</span>
+                </div>
+                <input id="slider-contam" type="range" min="0" max="100" step="1" value="0" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-label-row">
+                  <label for="slider-capture">Extra Landfill Recyclable Capture</label>
+                  <span id="slider-capture-val" class="mono-val">0%</span>
+                </div>
+                <input id="slider-capture" type="range" min="0" max="90" step="1" value="0" />
+              </div>
+
+              <div class="econ-inputs">
+                <div class="econ-field">
+                  <label for="input-landfill-fee">Landfill Fee ($/ton)</label>
+                  <input id="input-landfill-fee" type="number" min="10" max="500" step="1" value="82" />
+                </div>
+                <div class="econ-field">
+                  <label for="input-surcharge">MRF Surcharge ($/ton)</label>
+                  <input id="input-surcharge" type="number" min="0" max="500" step="1" value="85" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Material Breakdown Table -->
+      <section id="audit-table" class="reveal">
+        <div class="bezel-card">
+          <div class="bezel-core">
+            <div class="panel-header">
+              <div>
+                <div class="panel-eyebrow">Mass-Balanced Stream Ledger</div>
+                <h2 class="panel-title">12-Material EPA WARM v16 Breakdown (Editable Tons/Yr)</h2>
+              </div>
+              <div class="table-actions">
+                <button id="export-json-btn" class="ghost-btn" type="button">Download JSON</button>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th>Material &amp; EPA Citation</th>
+                    <th class="num">Landfill (t)</th>
+                    <th class="num">MRF Bin (t)</th>
+                    <th class="num">Compost (t)</th>
+                    <th class="num">Special Rec. (t)</th>
+                    <th class="num">Eff. Diverted (t)</th>
+                    <th class="num">After Div. (t)</th>
+                    <th class="num">Net MTCO2e/yr</th>
+                    <th class="num">Cost ($/yr)</th>
+                  </tr>
+                </thead>
+                <tbody id="material-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CSV Waste-Hauler Manifest Upload -->
+      <section id="csv-ingest" class="reveal">
+        <div class="bezel-card">
+          <div class="bezel-core csv-core">
+            <div class="csv-copy">
+              <div class="panel-eyebrow">Waste-Hauler Manifest Ingestion</div>
+              <h2 class="panel-title">Upload CSV Manifest or Test Sample Stream</h2>
+              <p class="csv-desc">
+                Supports multi-column format (<code>material,tons_landfill,tons_recycling,tons_compost</code>)
+                or pathway-per-row (<code>material,tons_per_year,pathway</code>). Validates mass balance,
+                blocks malformed inputs, and evaluates MRF cliff status immediately.
+              </p>
+              <div class="csv-buttons">
+                <label class="cta-pill" for="csv-file-input">
+                  <span>Choose CSV File</span>
+                  <span class="cta-icon" aria-hidden="true">↑</span>
+                </label>
+                <input id="csv-file-input" type="file" accept=".csv,text/csv" hidden />
+                <button id="load-sample-csv-btn" class="ghost-btn" type="button">Run Sample Hauler CSV</button>
+              </div>
+              <div id="csv-status" class="csv-status" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="csv-dropzone" id="csv-dropzone" tabindex="0">
+              <textarea
+                id="csv-textarea"
+                rows="6"
+                spellcheck="false"
+                aria-label="Paste CSV manifest"
+                placeholder="material,tons_landfill,tons_recycling,tons_compost&#10;Corrugated Cardboard,12,65,0&#10;Mixed Paper,10,32,0&#10;Food Waste,95,18,8&#10;Aluminum Cans,2,9,0"
+              ></textarea>
+              <button id="parse-csv-btn" class="ghost-btn parse-btn" type="button">Audit Pasted CSV</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Methodology & Citations -->
+      <section id="methodology" class="reveal">
+        <div class="bezel-card">
+          <div class="bezel-core">
+            <div class="panel-eyebrow">Audit Provenance &amp; Grounding</div>
+            <h2 class="panel-title">EPA WARM v16 Factors &amp; MRF Cliff Physics</h2>
+            <p class="method-note">
+              Every emission figure uses published <strong>U.S. EPA Waste Reduction Model (WARM) v16</strong>
+              national average lifecycle factors (<code>MTCO2e / short ton</code>). Negative factors denote
+              net greenhouse gas reductions from virgin-material displacement; positive landfill factors
+              capture fugitive CH<sub>4</sub> minus average landfill gas recovery. Single-stream MRF bins exceeding
+              <strong>12.0% non-recyclable contamination</strong> trigger full-load rejection to landfill plus
+              a <strong>+$85/ton contamination surcharge</strong>.
+            </p>
+            <div id="citations-grid" class="citations-grid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>DivertIQ v1.0.0 · Built by AlphaRail Studio for Arbiter Hacks V1 (Theme: Rethinking Waste)</span>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
