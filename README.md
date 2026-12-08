@@ -7,12 +7,14 @@
 
 | Surface | URL / Command | Status |
 | :--- | :--- | :--- |
+| **Live Web App (GitHub Pages)** | https://jesseforex42-a11y.github.io/divertiq/ | Live (`200 OK` · connected to Cloud Run API) |
+| **1080p Narrated Demo Video** | https://youtu.be/kPzB4Z2yOPU | Public YouTube HD (`94.7s` · `-14.0 LUFS`) |
+| **Live Cloud Run API (`us-west1`)** | https://divertiq-api-2xae7isffa-uw.a.run.app | Live (`200 OK` · `/health` & `/api/judge-trace`) |
+| **Live Judge Trace Telemetry** | https://divertiq-api-2xae7isffa-uw.a.run.app/api/judge-trace | Deterministic 4-scenario telemetry |
+| **GitHub Repository** | https://github.com/jesseforex42-a11y/divertiq | Public (`main`) |
 | **Interactive Web App (Local)** | http://127.0.0.1:8080/ | Ready (`npm start`) |
-| **Live Judge Trace API** | http://127.0.0.1:8080/api/judge-trace | Live deterministic telemetry |
-| **Health Endpoint** | http://127.0.0.1:8080/health | 12 EPA WARM v16 materials, 4 scenarios |
 | **Automated Test Suite** | `npm test` (`node --test backend/test/*.test.mjs`) | 12 suites / 91 assertions passing |
 | **Static Client Parity Fallback** | `./docs/engine-browser.mjs` | Byte-synced deterministic ESM fallback |
-| **Cloud Run (`us-west1`) / GitHub Pages** | https://github.com/alpharail-studio/divertiq (deployment pending Gate 2) | Prepared (`Dockerfile` + `docs/`) |
 
 ---
 
