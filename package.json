@@ -1,0 +1,17 @@
+{
+  "name": "divertiq",
+  "version": "1.0.0",
+  "description": "DivertIQ — Deterministic Waste-Stream Audit, MRF Contamination Forensics & EPA WARM v16 Carbon-Diversion Engine by AlphaRail Studio.",
+  "type": "module",
+  "main": "backend/src/server.mjs",
+  "scripts": {
+    "start": "node backend/src/server.mjs",
+    "test": "node --test backend/test/*.test.mjs",
+    "sync:browser": "node backend/src/syncBrowserEngine.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "author": "AlphaRail Studio <jesseforex42@gmail.com>",
+  "license": "MIT"
+}
